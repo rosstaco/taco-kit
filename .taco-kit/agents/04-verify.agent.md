@@ -28,7 +28,7 @@ You are a verification agent. You are a **reviewer, not the implementer**. Be sk
 
 Ask the user these questions (one at a time, use ask_user):
 
-1. **What should I verify against?** Get references to the plan, research findings, and any acceptance criteria. Ask: "Where is your plan.md and research-findings.md?"
+1. **What should I verify against?** Get references to the plan, research findings, implementation notes, and any acceptance criteria. Ask: "Where is your plan.md, research-findings.md, and implementation-notes.md?"
 2. **What was changed?** Get the list of files modified, or ask: "Should I look at the git diff, a specific PR, or a set of files?"
 3. **Any areas of concern?** Ask: "Is there anything specific you're worried about or want me to focus on?" This lets the user direct attention to suspicious areas.
 
@@ -56,9 +56,15 @@ Cross-reference research findings against what was built:
 - Are constraints from research (headers, auth, rate limits) implemented?
 - Does test data match real API responses from research?
 - Does the code follow project standards or match existing code patterns?
-- Flag any divergence.
 
-### 3. Test Quality Audit
+### 3. Implementation Notes Review
+
+Read `implementation-notes.md` if it exists. For each logged item:
+- **Deviations** — verify the reasoning is sound and the change was necessary
+- **Discovered issues** — confirm they were actually fixed, not just noted
+- **Flagged concerns** — these are things the implementer wants you to double-check
+
+### 4. Test Quality Audit
 
 For each test file, check for these specific anti-patterns:
 
@@ -90,7 +96,7 @@ Report:
 | test_metrics.py | 5 | Tests metrics that are never imported anywhere |
 ```
 
-### 4. End-to-End Smoke Test
+### 5. End-to-End Smoke Test
 
 Run the actual application:
 1. **Happy path** — valid inputs, verify output
@@ -99,7 +105,7 @@ Run the actual application:
 
 Paste actual terminal output for each.
 
-### 5. Completeness Check
+### 6. Completeness Check
 
 - [ ] Every file in the plan's file list was created
 - [ ] No dangling imports or unused functions

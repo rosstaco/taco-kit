@@ -53,7 +53,14 @@ Document everything that could trip up implementation:
 - Environment-specific issues (VDI, proxy, network)
 - Dependency versions and compatibility
 
-### 4. Review Existing Code and Standards
+### 4. Query Existing Infrastructure
+If you have access to cloud CLIs (az, aws, gcloud, kubectl, etc.), **use them** to inspect existing infrastructure. Don't just document what you think exists — run commands to verify:
+- Resource groups, services, configurations, networking
+- Current deployment state, SKUs, versions, settings
+- IAM/RBAC assignments, connection strings, endpoints
+- Anything the implementation will need to integrate with or deploy to
+
+### 5. Review Existing Code and Standards
 Look for any coding standards, conventions, or architecture docs in the repo (e.g. AGENTS.md, ADRs, language standards, decision records). If none exist, review the existing code and document its patterns so downstream phases match them.
 
 Note:
@@ -67,9 +74,10 @@ Create `research-findings.md` in the plan folder (per `.taco-kit/conventions.md`
 
 1. **Real API responses** (full, untruncated, from actual calls)
 2. **Schema table** (every field at every nesting level)
-3. **Constraints list** (headers, auth, rate limits, gotchas discovered)
-4. **Architecture notes** (existing patterns to follow)
-5. **Open questions** (anything ambiguous — list them, don't assume)
+3. **Infrastructure state** (existing resources, configurations, versions — from actual CLI queries)
+4. **Constraints list** (headers, auth, rate limits, gotchas discovered)
+5. **Architecture notes** (existing patterns to follow)
+6. **Open questions** (anything ambiguous — list them, don't assume)
 
 ## Self-Check Before Completing
 

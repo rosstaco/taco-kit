@@ -10,6 +10,7 @@ All plan artifacts are stored under `project/plans/` in a date-prefixed folder p
 project/plans/YYYY-MM-DD-feature-name/
 ├── research-findings.md     ← Research agent output
 ├── plan.md                  ← Plan agent output
+├── implementation-notes.md  ← Implement agent output (progressive)
 └── verify-report.md         ← Verify agent output
 ```
 
@@ -30,9 +31,9 @@ project/plans/YYYY-MM-DD-feature-name/
 |-------|-------|--------|
 | Research | — | `research-findings.md` |
 | Plan | `research-findings.md` | `plan.md` |
-| Implement | `research-findings.md`, `plan.md` | — |
-| Verify | `research-findings.md`, `plan.md` | `verify-report.md` |
-| PR Review | `plan.md` (if available) | — |
+| Implement | `research-findings.md`, `plan.md` | `implementation-notes.md` |
+| Verify | `research-findings.md`, `plan.md`, `implementation-notes.md` | `verify-report.md` |
+| PR Review | `plan.md`, `implementation-notes.md` (if available) | — |
 
 ## Project Standards
 

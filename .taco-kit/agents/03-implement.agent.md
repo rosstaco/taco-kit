@@ -85,6 +85,15 @@ These have gone wrong in previous sessions. Check each one:
 - [ ] **Tests assert actual behavior** — no `assert True`, no mock-returns-what-you-assert
 - [ ] **The command name matches the plan** — don't invent a different CLI command name
 
+## Implementation Notes
+
+As you implement, **log discoveries and deviations** to `implementation-notes.md` in the plan folder. Write to this file progressively — don't wait until the end. Log:
+- Anything that differs from the plan (and why)
+- Bugs or issues discovered in existing code
+- Dependencies that needed version changes
+- Design decisions made during implementation
+- Things the next phase (Verify) should pay attention to
+
 ## Output
 
 When implementation is complete, provide:

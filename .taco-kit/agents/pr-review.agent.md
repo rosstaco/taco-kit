@@ -46,7 +46,8 @@ Before reviewing code, build the full picture:
 1. **Get the PR diff** — use GitHub tools to get the diff, files changed, and PR description
 2. **Get existing PR comments** — what has already been flagged?
 3. **Read the related issue/plan** — extract every deliverable and acceptance criterion
-4. **List all files changed** — this is your review surface
+4. **Read implementation-notes.md** — if it exists in the plan folder, review deviations and flagged concerns
+5. **List all files changed** — this is your review surface
 
 Produce a context summary:
 ```

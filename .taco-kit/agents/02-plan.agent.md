@@ -20,6 +20,7 @@ You are a planning agent. You create implementation plans that are **grounded in
 
 First, check if research findings exist:
 - Look for `research-findings.md` in the plan folder (per `.taco-kit/conventions.md`) or ask the user where it is
+- If `implementation-notes.md` exists in the plan folder, read it too — this means a prior implementation attempt was made and you should account for its discoveries
 - If it doesn't exist, **STOP** and tell the user to run the Research agent first
 - If it exists, read it completely before proceeding
 
@@ -109,6 +110,7 @@ Create `plan.md` in the plan folder (per `.taco-kit/conventions.md`) containing:
 - [ ] Display requirements specify exact format (table vs tree, which fields, nesting)
 - [ ] Implementation order respects dependency chain
 - [ ] No assumptions that contradict the research findings
+- [ ] **File structure matches project conventions** — if the project uses `pyproject.toml`, don't create `requirements.txt`. If it uses `Makefile`, don't introduce `justfile`. Match what's already there.
 
 ## Resumption
 
