@@ -47,7 +47,7 @@ class TestInitRepoMode:
 
     def test_init_creates_taco_kit_files(self, tmp_path, mocker):
         _mock_fetch(mocker)
-        result = runner.invoke(app, ["init", "--vscode", "--path", str(tmp_path), "--force"])
+        result = runner.invoke(app, ["init", "--vscode", "--path", str(tmp_path), "--force"], input="y\n")
 
         assert result.exit_code == 0
 
@@ -68,7 +68,7 @@ class TestInitRepoMode:
 
     def test_init_output_contains_summary(self, tmp_path, mocker):
         _mock_fetch(mocker)
-        result = runner.invoke(app, ["init", "--vscode", "--path", str(tmp_path), "--force"])
+        result = runner.invoke(app, ["init", "--vscode", "--path", str(tmp_path), "--force"], input="y\n")
 
         assert result.exit_code == 0
         assert "Installation Summary" in result.output
@@ -117,7 +117,7 @@ class TestInitBothMode:
             return_value=profile_dir,
         )
 
-        result = runner.invoke(app, ["init", "--both", "--path", str(tmp_path), "--force"])
+        result = runner.invoke(app, ["init", "--both", "--path", str(tmp_path), "--force"], input="y\n")
 
         assert result.exit_code == 0
 
@@ -139,7 +139,7 @@ class TestInteractivePrompt:
         result = runner.invoke(
             app,
             ["init", "--path", str(tmp_path), "--force"],
-            input="1\n",
+            input="1\ny\n",
         )
         assert result.exit_code == 0
         assert (tmp_path / ".taco-kit" / "agents" / "01-research.agent.md").exists()
@@ -183,7 +183,7 @@ class TestErrorHandling:
 
     def test_network_error_shows_panel(self, mocker):
         mocker.patch("httpx.get", side_effect=httpx.ConnectError("refused"))
-        result = runner.invoke(app, ["init", "--vscode"])
+        result = runner.invoke(app, ["init", "--vscode"], input="y\n")
 
         assert result.exit_code == 1
         assert "Error" in result.output or "reach" in result.output.lower()
@@ -213,7 +213,7 @@ class TestSourceFlag:
             "--source", str(tmp_path / "source"),
             "--path", str(target),
             "--force",
-        ])
+        ], input="y\n")
 
         assert result.exit_code == 0
         assert (target / ".taco-kit" / "agents" / "01-research.agent.md").exists()
@@ -252,7 +252,7 @@ class TestSourceFlag:
             "--source", str(repo_root),
             "--path", str(target),
             "--force",
-        ])
+        ], input="y\n")
 
         assert result.exit_code == 0
         assert (target / ".taco-kit" / "agents" / "01-research.agent.md").exists()

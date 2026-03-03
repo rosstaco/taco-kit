@@ -10,6 +10,9 @@ from taco_kit.installer import (
     merge_vscode_settings,
     get_profile_agents_dir,
     reset_conflict_policy,
+    find_repo_root,
+    create_gitignore,
+    inline_conventions,
 )
 
 
@@ -168,3 +171,92 @@ class TestGetProfileAgentsDir:
         result = get_profile_agents_dir()
         expected = Path.home() / ".copilot" / "agents"
         assert result == expected
+
+
+class TestFindRepoRoot:
+
+    def test_finds_git_root_from_subdir(self, tmp_path):
+        (tmp_path / ".git").mkdir()
+        subdir = tmp_path / "src" / "subdir"
+        subdir.mkdir(parents=True)
+        result = find_repo_root(subdir)
+        assert result == tmp_path
+
+    def test_finds_git_root_from_root(self, tmp_path):
+        (tmp_path / ".git").mkdir()
+        result = find_repo_root(tmp_path)
+        assert result == tmp_path
+
+    def test_returns_start_when_no_git(self, tmp_path):
+        subdir = tmp_path / "no-repo"
+        subdir.mkdir()
+        result = find_repo_root(subdir)
+        assert result == subdir.resolve()
+
+    def test_handles_git_worktree_file(self, tmp_path):
+        """Worktrees have .git as a file, not a directory."""
+        (tmp_path / ".git").write_text("gitdir: /some/path")
+        subdir = tmp_path / "src"
+        subdir.mkdir()
+        result = find_repo_root(subdir)
+        assert result == tmp_path
+
+
+class TestCreateGitignore:
+
+    def test_creates_gitignore_with_star(self, tmp_path):
+        taco_dir = tmp_path / ".taco-kit"
+        taco_dir.mkdir()
+        result = create_gitignore(taco_dir)
+        assert result == "created"
+        gitignore = taco_dir / ".gitignore"
+        assert gitignore.exists()
+        assert gitignore.read_text() == "*\n!.gitignore\n"
+
+    def test_uses_write_file_conflict_handling(self, tmp_path, mocker):
+        taco_dir = tmp_path / ".taco-kit"
+        taco_dir.mkdir()
+        (taco_dir / ".gitignore").write_text("old")
+        mocker.patch("taco_kit.installer._prompt_conflict", return_value="overwrite")
+        result = create_gitignore(taco_dir)
+        assert result == "overwritten"
+        assert (taco_dir / ".gitignore").read_text() == "*\n!.gitignore\n"
+
+
+class TestInlineConventions:
+
+    def test_replaces_reference_line(self):
+        agent = (
+            "# Research Agent\n"
+            "\n"
+            "**Before starting, read `.taco-kit/conventions.md` for plan storage and project standards rules.**\n"
+            "\n"
+            "## Context Gathering\n"
+        )
+        conventions = "## Plan Storage\n\nAll plans go in project/plans/\n"
+        result = inline_conventions(agent, conventions)
+        assert "`.taco-kit/conventions.md`" not in result
+        assert "## Conventions (inlined)" in result
+        assert "## Plan Storage" in result
+        assert "## Context Gathering" in result
+
+    def test_returns_unchanged_when_no_reference(self):
+        agent = "# Some Agent\n\n## Instructions\n"
+        conventions = "## Plan Storage\n"
+        result = inline_conventions(agent, conventions)
+        assert result == agent
+
+    def test_preserves_surrounding_content(self):
+        agent = (
+            "---\nname: 01-Research\n---\n"
+            "\n"
+            "# Research Agent\n"
+            "\n"
+            "**Before starting, read `.taco-kit/conventions.md` for plan storage and project standards rules.**\n"
+            "\n"
+            "## Gate Check\n"
+        )
+        conventions = "## Rules\n\nFollow them.\n"
+        result = inline_conventions(agent, conventions)
+        assert result.startswith("---\nname: 01-Research\n---\n")
+        assert "## Gate Check\n" in result

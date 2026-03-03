@@ -6,8 +6,10 @@ import json
 import re
 from pathlib import Path
 
+from rich.console import Console
 from rich.prompt import Prompt
 
+_console = Console(stderr=True)
 
 # Sticky "all" choice — once set, applies to remaining files
 _conflict_policy: str | None = None
@@ -114,3 +116,34 @@ def merge_vscode_settings(repo_root: Path) -> None:
 def get_profile_agents_dir() -> Path:
     """Return ~/.copilot/agents/ path."""
     return Path.home() / ".copilot" / "agents"
+
+
+def find_repo_root(start: Path) -> Path:
+    """Walk up from start looking for .git. Returns git root or start with warning."""
+    resolved = start.resolve()
+    # Check start itself first
+    if (resolved / ".git").exists():
+        return resolved
+    for parent in resolved.parents:
+        if (parent / ".git").exists():
+            return parent
+    _console.print("[yellow]Warning:[/] No git repository found. Using current directory.")
+    return resolved
+
+
+def create_gitignore(taco_kit_dir: Path) -> str:
+    """Create .gitignore inside .taco-kit/ to exclude from source control."""
+    return write_file(taco_kit_dir / ".gitignore", "*\n!.gitignore\n")
+
+
+_CONVENTIONS_REF_PATTERN = re.compile(
+    r"^\*\*Before starting, read `.taco-kit/conventions\.md`.*\*\*$",
+    re.MULTILINE,
+)
+
+
+def inline_conventions(agent_content: str, conventions_content: str) -> str:
+    """Replace the conventions.md reference line with inlined content."""
+    replacement = f"## Conventions (inlined)\n\n{conventions_content}"
+    result, count = _CONVENTIONS_REF_PATTERN.subn(replacement, agent_content, count=1)
+    return result if count > 0 else agent_content

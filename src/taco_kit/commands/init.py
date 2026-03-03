@@ -11,7 +11,14 @@ from rich.prompt import Prompt
 from rich.table import Table
 
 from taco_kit.github import TacoKitError, fetch_taco_kit_files, load_taco_kit_files_from_path
-from taco_kit.installer import write_file, merge_vscode_settings, get_profile_agents_dir
+from taco_kit.installer import (
+    write_file,
+    merge_vscode_settings,
+    get_profile_agents_dir,
+    find_repo_root,
+    create_gitignore,
+    inline_conventions,
+)
 
 console = Console()
 
@@ -44,24 +51,32 @@ def _ask_target() -> str:
 
 
 def _install_repo(files: list[tuple[str, str]], repo_root: Path, force: bool) -> list[tuple[str, str]]:
-    """Install files to repo .taco-kit/ and merge .vscode/settings.json."""
+    """Install files to repo .taco-kit/."""
     results: list[tuple[str, str]] = []
     for rel_path, content in files:
         target = repo_root / rel_path
         status = write_file(target, content, force=force)
         results.append((rel_path, status))
-    merge_vscode_settings(repo_root)
-    results.append((".vscode/settings.json", "updated"))
     return results
 
 
 def _install_profile(files: list[tuple[str, str]], force: bool) -> list[tuple[str, str]]:
-    """Install agent files to ~/.copilot/agents/."""
+    """Install agent files to ~/.copilot/agents/ with conventions inlined."""
     profile_dir = get_profile_agents_dir()
+
+    # Extract conventions content for inlining
+    conventions_content = ""
+    for rel_path, content in files:
+        if rel_path.endswith("conventions.md"):
+            conventions_content = content
+            break
+
     results: list[tuple[str, str]] = []
     for rel_path, content in files:
         if "/agents/" not in rel_path:
             continue
+        if conventions_content:
+            content = inline_conventions(content, conventions_content)
         filename = Path(rel_path).name
         target = profile_dir / filename
         status = write_file(target, content, force=force)
@@ -122,7 +137,7 @@ def _print_summary(results: list[tuple[str, str]], target: str, repo_root: Path)
 
 def init_cmd(
     path: str = typer.Option(
-        ".", "--path", "-p", help="Target repo directory (default: current)"
+        ".", "--path", "-p", help="Target repo directory (default: git root)"
     ),
     force: bool = typer.Option(
         False, "--force", "-f", help="Overwrite existing files without prompting"
@@ -136,15 +151,22 @@ def init_cmd(
     profile: bool = typer.Option(
         False, "--profile", help="Install to ~/.copilot/agents/ only (skip prompt)"
     ),
-    both: bool = typer.Option(
+    both_flag: bool = typer.Option(
         False, "--both", help="Install to repo and profile (skip prompt)"
+    ),
+    no_source: bool = typer.Option(
+        False, "--no-source", help="Don't include .taco-kit in source control"
     ),
 ) -> None:
     """Fetch and install taco-kit agents into a repo or your Copilot profile."""
-    repo_root = Path(path).resolve()
+    # Step 4: resolve to git root when no --path provided
+    if path == ".":
+        repo_root = find_repo_root(Path.cwd())
+    else:
+        repo_root = Path(path).resolve()
 
     # Determine target: flags override interactive prompt
-    if both:
+    if both_flag:
         target = TARGET_BOTH
     elif profile:
         target = TARGET_CLI
@@ -152,6 +174,19 @@ def init_cmd(
         target = TARGET_VSCODE
     else:
         target = _ask_target()
+
+    # Step 5: ask about source control for VS Code installs
+    include_in_source = True
+    if target in (TARGET_VSCODE, TARGET_BOTH):
+        if no_source:
+            include_in_source = False
+        else:
+            choice = Prompt.ask(
+                "Include .taco-kit in source control?",
+                choices=["y", "n"],
+                default="y",
+            )
+            include_in_source = choice == "y"
 
     # Header
     target_labels = {
@@ -196,10 +231,28 @@ def init_cmd(
     if target in (TARGET_VSCODE, TARGET_BOTH):
         results.extend(_install_repo(files, repo_root, force))
 
+        # Step 5 + 7: handle source control choice
+        if include_in_source:
+            merge_vscode_settings(repo_root)
+            results.append((".vscode/settings.json", "updated"))
+        else:
+            taco_kit_dir = repo_root / ".taco-kit"
+            status = create_gitignore(taco_kit_dir)
+            results.append((".taco-kit/.gitignore", status))
+            console.print(
+                Panel(
+                    "[bold]Configure VS Code agent discovery:[/]\n\n"
+                    "Open: [cyan link=vscode://settings/chat.agentFilesLocations]"
+                    "vscode://settings/chat.agentFilesLocations[/]\n\n"
+                    'Add: [green]{ "pattern": ".taco-kit/agents" }[/]',
+                    title="[yellow]Manual step required[/]",
+                    border_style="yellow",
+                )
+            )
+
     if target in (TARGET_CLI, TARGET_BOTH):
         profile_results = _install_profile(files, force)
         if target == TARGET_BOTH:
-            # Prefix to distinguish in summary
             profile_results = [(f"profile:{p}", s) for p, s in profile_results]
         results.extend(profile_results)
 
