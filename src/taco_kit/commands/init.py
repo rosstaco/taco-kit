@@ -227,6 +227,7 @@ def init_cmd(
 
     # Install based on target
     results: list[tuple[str, str]] = []
+    show_vscode_uri = False
 
     if target in (TARGET_VSCODE, TARGET_BOTH):
         results.extend(_install_repo(files, repo_root, force))
@@ -239,16 +240,7 @@ def init_cmd(
             taco_kit_dir = repo_root / ".taco-kit"
             status = create_gitignore(taco_kit_dir)
             results.append((".taco-kit/.gitignore", status))
-            console.print(
-                Panel(
-                    "[bold]Configure VS Code agent discovery:[/]\n\n"
-                    "Open: [cyan link=vscode://settings/chat.agentFilesLocations]"
-                    "vscode://settings/chat.agentFilesLocations[/]\n\n"
-                    'Add: [green]{ "pattern": ".taco-kit/agents" }[/]',
-                    title="[yellow]Manual step required[/]",
-                    border_style="yellow",
-                )
-            )
+            show_vscode_uri = True
 
     if target in (TARGET_CLI, TARGET_BOTH):
         profile_results = _install_profile(files, force)
@@ -257,3 +249,15 @@ def init_cmd(
         results.extend(profile_results)
 
     _print_summary(results, target, repo_root)
+
+    if show_vscode_uri:
+        console.print(
+            Panel(
+                "[bold]Configure VS Code agent discovery:[/]\n\n"
+                "Open: [cyan link=vscode://settings/chat.agentFilesLocations]"
+                "vscode://settings/chat.agentFilesLocations[/]\n\n"
+                'Add: [green]{ "pattern": ".taco-kit/agents" }[/]',
+                title="[yellow]Manual step required[/]",
+                border_style="yellow",
+            )
+        )

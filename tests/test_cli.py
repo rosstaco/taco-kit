@@ -240,6 +240,30 @@ class TestSourceFlag:
         assert (profile_dir / "01-research.agent.md").exists()
         assert not (profile_dir / "conventions.md").exists()
 
+
+class TestNoSourceFlag:
+    """Tests for --no-source flag and gitignore creation."""
+
+    def test_no_source_creates_gitignore(self, tmp_path, mocker):
+        _mock_fetch(mocker)
+        result = runner.invoke(app, [
+            "init", "--vscode", "--path", str(tmp_path), "--force", "--no-source",
+        ])
+        assert result.exit_code == 0
+        gitignore = tmp_path / ".taco-kit" / ".gitignore"
+        assert gitignore.exists()
+        assert "*" in gitignore.read_text()
+        assert not (tmp_path / ".vscode" / "settings.json").exists()
+
+    def test_no_source_prints_vscode_uri(self, tmp_path, mocker):
+        _mock_fetch(mocker)
+        result = runner.invoke(app, [
+            "init", "--vscode", "--path", str(tmp_path), "--force", "--no-source",
+        ])
+        assert result.exit_code == 0
+        assert "vscode://settings/chat.agentFilesLocations" in result.output
+        assert "Manual step required" in result.output
+
     def test_init_with_real_repo_source(self, tmp_path):
         """Use the actual taco-kit repo as --source (the real test)."""
         repo_root = Path(__file__).parent.parent

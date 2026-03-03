@@ -1,6 +1,5 @@
 {
-  "chat.agentFilesLocations": 
-    {
-      ".taco-kit/agents": true
-    }
+  "chat.agentFilesLocations": {
+    ".taco-kit/agents": true
+  }
 }

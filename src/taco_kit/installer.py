@@ -141,9 +141,15 @@ _CONVENTIONS_REF_PATTERN = re.compile(
     re.MULTILINE,
 )
 
+_CONVENTIONS_CITE_PATTERN = re.compile(
+    r"\(per `\.taco-kit/conventions\.md`\)",
+)
+
 
 def inline_conventions(agent_content: str, conventions_content: str) -> str:
     """Replace the conventions.md reference line with inlined content."""
     replacement = f"## Conventions (inlined)\n\n{conventions_content}"
     result, count = _CONVENTIONS_REF_PATTERN.subn(replacement, agent_content, count=1)
+    if count > 0:
+        result = _CONVENTIONS_CITE_PATTERN.sub("(per Conventions section above)", result)
     return result if count > 0 else agent_content

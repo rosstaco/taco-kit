@@ -246,6 +246,22 @@ class TestInlineConventions:
         result = inline_conventions(agent, conventions)
         assert result == agent
 
+    def test_replaces_secondary_citations(self):
+        agent = (
+            "# Agent\n"
+            "\n"
+            "**Before starting, read `.taco-kit/conventions.md` for plan storage and project standards rules.**\n"
+            "\n"
+            "Create `research-findings.md` in the plan folder (per `.taco-kit/conventions.md`) containing:\n"
+            "\n"
+            "Look for `plan.md` in the plan folder (per `.taco-kit/conventions.md`) or ask the user\n"
+        )
+        conventions = "## Rules\n"
+        result = inline_conventions(agent, conventions)
+        assert "`.taco-kit/conventions.md`" not in result
+        assert "(per Conventions section above)" in result
+        assert result.count("(per Conventions section above)") == 2
+
     def test_preserves_surrounding_content(self):
         agent = (
             "---\nname: 01-Research\n---\n"
