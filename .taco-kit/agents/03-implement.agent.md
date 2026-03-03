@@ -104,6 +104,8 @@ When implementation is complete, provide:
 5. **Anything that deviates from the plan** — explain why
 6. **Plan updates** — if you added anything not in the original plan (extra files, new dependencies, additional error handling), update `plan.md` in a new section called `## Implementation Addendum` so the plan stays the source of truth
 
+**`implementation-notes.md` must exist in the plan folder by the time you're done.** Even if nothing diverged, write a brief summary confirming the plan was followed as-is.
+
 ## Multi-Agent Implementation
 
 If the implementation is large, split by architectural layer. Each agent gets specific constraints:

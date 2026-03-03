@@ -32,7 +32,7 @@ project/plans/YYYY-MM-DD-feature-name/
 | Research | — | `research-findings.md` |
 | Plan | `research-findings.md` | `plan.md` |
 | Implement | `research-findings.md`, `plan.md` | `implementation-notes.md` |
-| Verify | `research-findings.md`, `plan.md`, `implementation-notes.md` | `verify-report.md` |
+| Verify | `research-findings.md`, `plan.md`, `implementation-notes.md` | `verify-report.md`, `implementation-notes.md` (appends) |
 | PR Review | `plan.md`, `implementation-notes.md` (if available) | — |
 
 ## Project Standards

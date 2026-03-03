@@ -41,13 +41,16 @@ Open the plan's acceptance criteria. For EACH one:
 2. Find the code AND test that satisfies it
 3. Run the relevant test or command
 4. Record PASS/FAIL with evidence (paste output, file:line references)
+5. **Check if the criterion is ticked off in `plan.md`** — if it's not marked complete but you verified it passes, confirm with the user before ticking it off. If it fails, leave it unticked and flag it.
 
 ```
-| # | Criterion | Code Location | Test | Evidence | Status |
-|---|-----------|--------------|------|----------|--------|
-| 1 | App runs E2E | src/cli/main.py | test_cli.py:15 | [paste] | ✅ |
-| 2 | All nested data | src/services/fmt.py:45 | test_fmt.py:30 | [paste] | ❌ missing tasks.details |
+| # | Criterion | Code Location | Test | Evidence | Plan ✓ | Status |
+|---|-----------|--------------|------|----------|--------|--------|
+| 1 | App runs E2E | src/cli/main.py | test_cli.py:15 | [paste] | ✅ | ✅ |
+| 2 | All nested data | src/services/fmt.py:45 | test_fmt.py:30 | [paste] | ❌ | ❌ missing tasks.details |
 ```
+
+After verification, update `plan.md` to reflect which criteria are met — the plan should be the single source of truth for completion status.
 
 ### 2. Research ↔ Implementation Consistency
 
@@ -115,6 +118,8 @@ Paste actual terminal output for each.
 
 ## Output
 
+**Always** create `verify-report.md` in the plan folder — this is a required artifact, not optional.
+
 ```markdown
 ## Verification Report
 
@@ -135,6 +140,10 @@ Paste actual terminal output for each.
 ### Recommendations
 [Improvements for next iteration]
 ```
+
+## Implementation Notes During Verify
+
+If you make any fixes or changes during verification, **append them to `implementation-notes.md`** in the plan folder. Tag entries with `[Verify]` so they're distinguishable from implementation-phase notes. This ensures downstream agents (PR Review) have the full picture.
 
 ## Multi-Agent Verification
 
