@@ -78,6 +78,8 @@ This is the most critical section. Write these as if you're pre-answering the co
 - [ ] Error cases handled (network failure, auth failure, empty response)
 - [ ] HTTP requests include required headers from research
 - [ ] [Add criteria from user's answer to question 4]
+- [ ] Version bumped if this changes user-facing behavior or CLI interface (check `pyproject.toml`, `__init__.py`, and any version tests)
+- [ ] README.md and related docs updated to reflect any changed behavior, new flags, or new features
 
 ## Planning Decisions
 
